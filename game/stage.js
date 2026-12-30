@@ -37,7 +37,7 @@
     constructor(canvas, still = false) {
       this.canvas = canvas; this.turn = 0.5; this.tilt = 0.72; this.zoom = 1; this.day = 0.12; this.wantDay = 0.12; this.lights = []; this.sparks = []; this.speed = 1; this.calm = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       const gl = this.gl = canvas.getContext("webgl", { antialias: true, alpha: true });
-      if (!gl) { this.broken = true; return; }
+      if (!gl) { this.broken = true; this.flat(); return; }
       const make = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
       const program = gl.createProgram(); gl.attachShader(program, make(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(program, make(gl.FRAGMENT_SHADER, PIXEL));
       ["p", "n", "c", "g"].forEach((n, i) => gl.bindAttribLocation(program, i, n)); gl.linkProgram(program); gl.useProgram(program);
@@ -45,6 +45,24 @@
       this.shapes = {}; for (const n of ["wick", "lamp", "lampOff", "lampOn", "gem", "sign", "spark", "arrow"]) this.shapes[n] = this.send([[n, 0, 0, 0]]);
       this.water = this.sendWater(); if (!still) this.listen(); this.still = still;
       const go = now => { requestAnimationFrame(go); if (!document.hidden && canvas.clientWidth) this.draw(now / 1000); }; requestAnimationFrame(go);
+    }
+
+    // For browsers without WebGL: a simple map, seen from above. Everything else in the game stays the same.
+    flat() {
+      const c = this.canvas, g = c.getContext("2d"); if (!g) return;
+      const go = () => {
+        requestAnimationFrame(go); if (!this.world || !this.wick || !c.clientWidth) return;
+        const w = c.width = c.clientWidth, h = c.height = c.clientHeight, W = this.world, s = Math.min(w / (W.wide + 1.5), (h - 40) / (W.high + 1), 64), mid = [w / 2, h / 2 + 18], day = this.wantDay >= 1;
+        const box = (x, z, k, color) => { g.fillStyle = color; g.fillRect(mid[0] + (x - k / 2) * s, mid[1] + (z - k / 2) * s, k * s, k * s); }, dot = (x, z, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(mid[0] + x * s, mid[1] + z * s, r * s, 0, 7); g.fill(); };
+        g.fillStyle = day ? "#3f93ad" : "#16284a"; g.fillRect(0, 0, w, h); g.font = `bold ${s * 0.5}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        for (const key of W.ground.keys()) {
+          const [x, z] = this.place(...key.split(",").map(Number)); box(x, z, 0.94, W.blocks.has(key) ? "#59616f" : day ? "#f3dfae" : "#8d8264");
+          if (W.lamps.has(key)) { if (W.lamps.get(key)) dot(x, z, 0.42, "rgb(255 217 120 / 0.55)"); dot(x, z, 0.2, W.lamps.get(key) ? "#ffd978" : "#39424f"); }
+          if (this.shown.gems.has(key)) dot(x, z, 0.17, "#35c3e6"); if (W.signs.has(key)) { g.fillStyle = "#2b2015"; g.fillText("?", mid[0] + x * s, mid[1] + z * s); }
+        }
+        const k = this.wick; dot(k.x, k.z, 0.3, "#e08a3c"); dot(k.x, k.z, 0.2, "#fff0b8"); dot(k.x + Math.sin(k.turn) * 0.34, k.z + Math.cos(k.turn) * 0.34, 0.09, "#ffffff");
+      };
+      requestAnimationFrame(go);
     }
 
     // Sends models to the graphics chip as one piece. list: [name, x, y, z, turn, size, color for white parts]
@@ -85,7 +103,7 @@
         list.push(["tile", a, -0.3, b, dice() * 0.6, 0.95, L.top], ["under", a, -0.33, b, dice() * 6, 0.95, L.under], [thing, a, -0.3, b, thing === "house" ? 0.4 : dice() * 6, 1]);
       }
       if (big) { const [a, b] = place(mx, mz); list.push(["tile", a, 0, b, 0, 1, L.top], ["under", a, -0.02, b, 1, 1, L.under], ["lighthouse", a, 0, b, 0, 1.25]); this.tower = [a, 2, b]; } else this.tower = null;
-      if (this.broken) return;
+      if (this.broken) { this.reset(world); return; }
       if (this.island) this.gl.deleteBuffer(this.island); this.gl.deleteBuffer(this.water);
       this.island = this.send(list); this.water = this.sendWater(L.water);
       this.radius = Math.max(world.wide, world.high * 0.95, 4) * 0.56 + 1.15; this.reset(world);
@@ -100,7 +118,7 @@
 
     // Moves numbers of Wick softly to new ones.
     async move(to, ms, hop = 0) {
-      ms /= this.speed; if (ms < 20 || this.broken) { Object.assign(this.wick, to); return; }
+      ms /= this.speed; if (ms < 20) { Object.assign(this.wick, to); return; }
       const from = { ...this.wick }, start = performance.now(), token = this.token = {};
       for (;;) {
         const k = Math.min(1, (performance.now() - start) / ms), e = k * k * (3 - 2 * k);

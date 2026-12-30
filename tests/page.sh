@@ -32,9 +32,11 @@ const after = `<script>(async () => {
 })().catch(e => { document.title = "RESULT BAD " + e.stack; });</script>`;
 fs.writeFileSync("page-test.html", fs.readFileSync("index.html", "utf8").replace(/(<body[^>]*>)/, "$1" + before).replace("</body>", after + "</body>"));
 JS
-for size in 390,844 1280,800; do
-  port=$((9300 + $$ % 500 + ${#size})); "${CHROME:-google-chrome}" --headless=new --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --user-data-dir=/tmp/codelight-chrome-$$-${#size} --remote-debugging-port=$port --window-size=$size "file://$PWD/page-test.html" > /dev/null 2>&1 &
+# The third round has no 3D graphics, like some old devices.
+for size in 390,844 1280,800 400,800; do
+  no3d=; [ $size = 400,800 ] && no3d=--disable-3d-apis
+  port=$((9300 + $$ % 500 + ${size%,*})); "${CHROME:-google-chrome}" --headless=new $no3d --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --user-data-dir=/tmp/codelight-chrome-$$-${size%,*} --remote-debugging-port=$port --window-size=$size "file://$PWD/page-test.html" > /dev/null 2>&1 &
   node -e '(async () => { const t = Date.now(); while (Date.now() - t < 280000) { try { const p = (await (await fetch("http://127.0.0.1:" + process.argv[1] + "/json/list")).json()).find(p => p.title.startsWith("RESULT")); if (p) { console.log(process.argv[2] + ":" + p.title.slice(6)); return; } } catch {} await new Promise(r => setTimeout(r, 500)); } console.log(process.argv[2] + ": BAD, it took too long"); })()' $port $size
-  kill $!; wait $! 2> /dev/null; rm -rf /tmp/codelight-chrome-$$-${#size}
+  kill $!; wait $! 2> /dev/null; rm -rf /tmp/codelight-chrome-$$-${size%,*}
 done
 rm -f page-test.html

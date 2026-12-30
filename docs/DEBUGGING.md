@@ -5,7 +5,7 @@
 | A white page | Press F12, Console. The first red line names the file. Mostly a comma or a bracket is missing |
 | A level can't be solved | `node tests/run.js` plays all of them and names the wrong one |
 | "The game doesn't understand this program" | Something our small engine can't do. The Console shows more. See the list below |
-| No island, only the code | The browser has no WebGL. The game still works |
+| A flat map instead of the 3D island | The browser has no WebGL. The game works anyway, see `flat()` in `game/stage.js` |
 | Progress is gone | It lives in the browser. Private windows forget it. Use "Copy my progress" |
 | Wrong colors in the code | `CI.paint` in `page/editor.js`, and the words of the language in `code/languages.js` |
 
