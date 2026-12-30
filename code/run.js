@@ -167,7 +167,7 @@
       if (want === "a number with a dot" && typeof v === "number") { if (this.lang === "rust") this.oops(`${name} is a ${kind}. Write ${v}.0 instead of ${v}.`, line); return new Real(v); }
       if (want === "a whole number" && v instanceof Real && this.lang === "gdscript") return Math.trunc(v.v);
       if (this.lang === "python") return v;
-      this.oops(`${name} is a ${kind}, so it needs ${want}. This is ${is}.`, line);
+      this.oops(`${name} has the type ${kind}, so it needs ${want}. This is ${is}.`, line);
     }
 
     list(v, line) { if (!Array.isArray(v) && typeof v !== "string") this.oops(`Only lists have numbered places. This is ${CI.kindOf(v)}.`, line); return v; }
@@ -271,6 +271,7 @@
       if (own) return yield* this.callOwn(own, args, e.name, e.line);
       if (this.host.can(word)) {
         if (right !== e.name) this.oops(`In ${this.L.name} it is written ${right}()`, e.line);
+        this.asking = { name: word, args };
         const need = this.host.can(word).args ?? 0;
         if (args.length !== need) this.oops(need ? `${e.name} needs ${need} ${need === 1 ? "value" : "values"} in its brackets.` : `${e.name} needs nothing in its brackets: ${e.name}()`, e.line);
         const r = this.host.call(word, args, words => this.oops(words, e.line));

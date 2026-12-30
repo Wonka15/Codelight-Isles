@@ -14,9 +14,9 @@ const { B, C, K, S, T, V } = LP;
 const RECIPES = {
   // Wick: a lantern with legs. The light inside is his heart.
   wick: [
-    C("Foot plate", 0.2, 0.05, [0, 0.17, 0], "#3d4a5c", { sides: 10, bevel: 0.012 }), C("Bottom", 0.17, 0.05, [0, 0.21, 0], "#e08a3c", { sides: 10 }),
+    C("Foot plate", 0.2, 0.05, [0, 0.17, 0], "#4c7f8f", { sides: 10, bevel: 0.012 }), C("Bottom", 0.17, 0.05, [0, 0.21, 0], "#e08a3c", { sides: 10 }),
     C("Glass", 0.15, 0.24, [0, 0.26, 0], "#ffd27a", { sides: 10, glow: 1 }), { name: "Bars", shape: "box", size: [0.025, 0.25, 0.025], base: [0, 0.255, 0], color: "#3d4a5c", around: { count: 5, radius: 0.158, start: 36 } },
-    C("Top", 0.2, 0.05, [0, 0.49, 0], "#e08a3c", { sides: 10, bevel: 0.012 }), V("Roof", [[0.17, 0], [0.13, 0.07], [0.05, 0.12], [0.05, 0.15]], [0, 0.53, 0], "#3d4a5c", { sides: 10 }),
+    C("Top", 0.2, 0.05, [0, 0.49, 0], "#e08a3c", { sides: 10, bevel: 0.012 }), V("Roof", [[0.17, 0], [0.13, 0.07], [0.05, 0.12], [0.05, 0.15]], [0, 0.53, 0], "#4c7f8f", { sides: 10 }),
     { name: "Handle", shape: "ring", radius: 0.07, thick: 0.015, around: 10, round: 4, turn: [90, 0, 0], at: [0, 0.73, 0], color: "#e08a3c" },
     S("Eyes", [0.06, 0.085, 0.035], [0.058, 0.4, 0.147], "#26262e", { mirror: "x" }), S("Eye lights", [0.02, 0.025, 0.015], [0.066, 0.42, 0.165], "#ffffff", { mirror: "x", detail: 0, glow: 1 }), T("Smile", [[-0.035, 0.335, 0.153], [0, 0.322, 0.158], [0.035, 0.335, 0.153]], 0.008, "#26262e", { sides: 4 }),
     T("Legs", [[0.08, 0.19, 0], [0.085, 0.05, 0]], 0.026, "#3d4a5c", { sides: 6, mirror: "x" }), B("Shoes", [0.09, 0.055, 0.15], [0.085, 0, 0.02], "#e08a3c", { bevel: 0.018, mirror: "x" }),
@@ -30,6 +30,7 @@ const RECIPES = {
   tile: [{ name: "Top", shape: "box", size: [0.98, 0.16, 0.98], bevel: 0.035, base: [0, -0.16, 0], color: "#ffffff" }],
   under: [{ name: "Rock", shape: "cylinder", radius: 0.42, top: 0.66, height: 0.75, sides: 5, rough: 0.12, seed: 4, base: [0, -0.88, 0], color: "#ffffff" }],
   path: [{ name: "Stone", shape: "box", size: [0.74, 0.05, 0.74], bevel: 0.02, base: [0, -0.012, 0], color: "#ffffff" }],
+  arrow: [{ name: "Arrow", shape: "extrude", points: [[-0.13, -0.07], [0, 0.05], [0.13, -0.07], [0.13, 0.01], [0, 0.13], [-0.13, 0.01]], depth: 0.025, turn: [90, 0, 0], scale: [1, 1, 1], at: [0, 0, 0], color: "#ffb347", glow: 1 }],
   spark: [S("Spark", 0.09, [0, 0, 0], "#ffd978", { detail: 0, glow: 1 })],
 };
 
@@ -40,7 +41,7 @@ for (const name of [...Object.keys(RECIPES), ...Object.keys(WISHES)]) {
   if (name === "bridge" || name === "mountain") recipe.ground = true;
   const model = LP.build(recipe), points = [], colors = [], report = LP.check(model);
   if (report.problems.length) console.log(name, report.problems);
-  for (const o of model.objects) o.f.forEach((face, i) => { const c = o.c[i], ink = c.hex + (c.glow ? "*" : ""); let at = inks.indexOf(ink); if (at < 0) at = inks.push(ink) - 1; for (const t of LP.triangles(o, face)) { for (const k of t) points.push(...o.v[k].map(n => Math.round(n * (own ? 1 : size) * 1000))); colors.push(at); } });
+  for (const o of model.objects) o.f.forEach((face, i) => { const c = o.c[i], ink = c.hex + (c.glow >= 1 ? "*" : ""); let at = inks.indexOf(ink); if (at < 0) at = inks.push(ink) - 1; for (const t of LP.triangles(o, face)) { for (const k of t) points.push(...o.v[k].map(n => Math.round(n * (own ? 1 : size) * 1000))); colors.push(at); } });
   all += colors.length;
   out[name] = [Buffer.from(new Int16Array(points).buffer).toString("base64"), Buffer.from(new Uint8Array(colors)).toString("base64")];
 }

@@ -27,8 +27,8 @@ let bad = 0, count = 0;
 const compare = (name, want, got, file) => { count++; if (want.trim() !== got.trim()) { bad++; if (bad < 4) console.log(`BAD: ${name} (${file})\n--- the game:\n${want.slice(0, 300)}\n--- the real one:\n${got.slice(0, 700)}`); } };
 // All answers, and all examples in the texts that can run on an empty field.
 const field = Array.from({ length: 9 }, (_, y) => y === 4 ? "....>...." : ".........");
-const examples = CI.chapters.flatMap(c => c.levels.flatMap(l => l.teach.filter(t => t.code).map((t, n) => ({ l: { id: l.id + "-example" + n, solve: t.code }, m: field, n })))).filter(j => { try { play(j.l.solve, "python", field); return true; } catch { return false; } });
-const jobs = CI.chapters.flatMap(c => c.levels.flatMap(l => l.maps.map((m, n) => ({ l, m, n })))).concat(examples);
+const examples = CI.chapters.filter(c => !c.only).flatMap(c => c.levels.flatMap(l => l.teach.filter(t => t.code).map((t, n) => ({ l: { id: l.id + "-example" + n, solve: t.code }, m: field, n })))).filter(j => { try { play(j.l.solve, "python", field); return true; } catch { return false; } });
+const jobs = CI.chapters.filter(c => !c.only).flatMap(c => c.levels.flatMap(l => l.maps.map((m, n) => ({ l, m, n })))).concat(examples);
 
 for (const arg of process.argv.slice(2)) {
   const [lang, tool] = arg.split("="), before = bad; let n0 = count;

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codelight Isles</title>
+<meta name="claude:search" content="A game that teaches real code. Program Wick, a small lantern robot, and bring the light back to the islands. 55 levels in Python, GDScript, Lua, Processing, Rust and Swift, with workshops for Godot and for drawing.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- 🟢 HOW IT WORKS: the page of the game. The look is in page/style.css, what happens is in page/main.js. All lessons are in levels/. -->
+<!-- 🟣 BEGINNER TIP: open this file in a browser and play. Nothing has to be installed, and it works without internet. -->
+<!-- 🔴 DEBUG: a white page? Press F12, Console. The scripts at the end must stay in this order. -->
+<link rel="stylesheet" href="page/style.css">
+</head>
+<body class="map">
+<header>
+  <button type="button" id="toMap" class="plain">Islands</button>
+  <h1 id="title">Codelight Isles</h1>
+  <select id="language" aria-label="Language"></select>
+</header>
+
+<main id="map">
+  <div class="hero" aria-hidden="true"><canvas id="hero"></canvas></div>
+  <section class="hello">
+    <h2>Bring back the light. With code.</h2>
+    <p id="intro"></p>
+    <p><button type="button" id="go" class="main"></button></p>
+  </section>
+  <div id="chapters"></div>
+  <details class="more">
+    <summary>Settings and progress</summary>
+    <p><label><input type="checkbox" id="sound"> Sound</label></p>
+    <p>Your progress is saved in this browser only. To take it to another device, copy it here and paste it there.</p>
+    <p><button type="button" id="saveOut">Copy my progress</button> <button type="button" id="saveIn">Use a copy</button></p>
+    <p id="saveBox" hidden><textarea id="saveText" rows="3" aria-label="Progress"></textarea> <button type="button" id="saveUse">Load it</button></p>
+    <p id="saveNote" role="status"></p>
+  </details>
+</main>
+
+<main id="play" hidden>
+  <section class="stage">
+    <canvas id="stage" role="img" aria-label="The island. Drag to turn it."></canvas>
+    <canvas id="flat" hidden role="img" aria-label="The picture of your program"></canvas>
+    <div id="example" class="example" hidden><canvas id="exampleView"></canvas><span>Example</span></div>
+    <div id="bubble" class="bubble" hidden></div>
+    <p id="goal" class="goal"></p>
+    <div id="pad" class="pad" hidden>
+      <button type="button" data-key="ui_left" aria-label="Left">◀</button><button type="button" data-key="ui_up" aria-label="Up">▲</button><button type="button" data-key="ui_down" aria-label="Down">▼</button><button type="button" data-key="ui_right" aria-label="Right">▶</button><button type="button" data-key="ui_accept" class="jump">Jump</button>
+    </div>
+  </section>
+
+  <section class="desk">
+    <div class="bar">
+      <button type="button" id="run" class="main">Run</button>
+      <button type="button" id="step">Step</button>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="speed" aria-label="Speed">1×</button>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabLearn" aria-controls="learn">Learn</button>
+        <button type="button" role="tab" id="tabCode" aria-controls="code">Code</button>
+      </div>
+    </div>
+
+    <div id="learn" class="learn" role="tabpanel" aria-labelledby="tabLearn"></div>
+
+    <div id="code" class="code" role="tabpanel" aria-labelledby="tabCode">
+      <div id="message" class="message" role="status" hidden></div>
+      <div id="chips" class="chips" aria-label="Tap to put into your code"></div>
+      <div class="editor"><pre id="numbers" aria-hidden="true"></pre><div class="sheet"><div class="paper"><pre id="paint" aria-hidden="true"></pre><textarea id="edit" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your code"></textarea></div></div></div>
+      <div id="bag" class="bag" hidden></div>
+      <pre id="output" class="output" hidden aria-label="Printed lines"></pre>
+      <p class="help"><button type="button" id="hint" class="plain">Give me a hint</button> <button type="button" id="ask" class="plain" hidden>Ask Claude</button> <button type="button" id="over" class="plain">Start again</button></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="card"><div id="cardIn"></div></dialog>
+<script src="code/languages.js"></script>
+<script src="code/tokens.js"></script>
+<script src="code/parse.js"></script>
+<script src="code/statements_indent.js"></script>
+<script src="code/statements_brace.js"></script>
+<script src="code/run.js"></script>
+<script src="code/translate.js"></script>
+<script src="game/world.js"></script>
+<script src="levels/_start.js"></script>
+<script src="levels/1_harbor.js"></script>
+<script src="levels/2_reef.js"></script>
+<script src="levels/3_cove.js"></script>
+<script src="levels/4_forest.js"></script>
+<script src="levels/5_dunes.js"></script>
+<script src="levels/6_workshop.js"></script>
+<script src="levels/7_cliffs.js"></script>
+<script src="levels/8_tower.js"></script>
+<script src="levels/9_labs.js"></script>
+<script src="game/labs.js"></script>
+<script src="art/models.js"></script>
+<script src="game/looks.js"></script>
+<script src="game/stage.js"></script>
+<script src="page/save.js"></script>
+<script src="page/sound.js"></script>
+<script src="page/editor.js"></script>
+<script src="page/main.js"></script>
+</body>
+</html>
