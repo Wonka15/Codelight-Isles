@@ -13,7 +13,9 @@ A game that teaches real code. The lamps of the islands went out. You program Wi
 
 ## Play
 
-Download this folder and open `index.html`. That is all.
+**In the browser:** https://wonka15.github.io/Codelight-Isles/
+
+**Without internet:** green button **Code**, *Download ZIP*, unzip it and open `index.html`. That is all.
 
 ## How it teaches
 
